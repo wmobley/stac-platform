@@ -11,32 +11,77 @@
         "tag_string": "lidar,DTM,elevation,terrain,Texas,3DEP,StratMap,TxGIO,Planet Texas 2050,STAC",
         "url": "https://lidar.tacc.utexas.edu/",
         "author": "Texas Advanced Computing Center, The University of Texas at Austin",
-        "license_id": "cc-zero"
+        "maintainer": "Texas Advanced Computing Center",
+        "license_id": "cc-zero",
+        "temporal_coverage_start": "2003-01-01",
+        "temporal_coverage_end": "2025-12-31",
+        "spatial": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -106.65,
+                25.84
+              ],
+              [
+                -93.51,
+                25.84
+              ],
+              [
+                -93.51,
+                36.5
+              ],
+              [
+                -106.65,
+                36.5
+              ],
+              [
+                -106.65,
+                25.84
+              ]
+            ]
+          ]
+        }
       },
       "extras": {
-        "spatial": {"type": "Polygon", "coordinates": [[[-106.65, 25.84], [-93.51, 25.84], [-93.51, 36.5], [-106.65, 36.5], [-106.65, 25.84]]]},
         "stac_collection": "texas-terrain-1m",
         "collection_method": "Derived product (LiDAR point clouds rasterized and composed per county)",
         "quality_control_level": "Reviewed (per-county hole check recorded on the portal)",
         "categories": "Elevation"
       },
       "resources": [
-        {"name": "STAC collection texas-terrain-1m",
-         "url": "https://stacapi.pods.portals.tapis.io/api/v1/collections/texas-terrain-1m",
-         "format": "STAC",
-         "fields": {"description": "One STAC Item per county with the DTM, hillshade and provenance COGs as assets; search by bbox at /api/v1/search?collections=texas-terrain-1m."}},
-        {"name": "Texas Terrain portal (map, counties, surveys, documentation)",
-         "url": "https://lidar.tacc.utexas.edu/",
-         "format": "HTML",
-         "fields": {"description": "Interactive map, per-county download pages, the survey registry and the methods documentation."}},
-        {"name": "Corral delivery tree (per-county COGs)",
-         "url": "https://web.corral.tacc.utexas.edu/texas_terrain/",
-         "format": "COG",
-         "fields": {"description": "<county>/<county>_dtm_1m.tif, _hillshade_1m.tif, _provenance_1m.tif, _provenance.json; statewide/dtm.vrt and hillshade.vrt."}},
-        {"name": "Statewide DTM mosaic (GDAL VRT)",
-         "url": "https://web.corral.tacc.utexas.edu/texas_terrain/statewide/dtm.vrt",
-         "format": "VRT",
-         "fields": {"description": "Virtual mosaic over the county DTM COGs; open with GDAL via /vsicurl/."}}
+        {
+          "name": "STAC collection texas-terrain-1m",
+          "url": "https://stacapi.pods.portals.tapis.io/api/v1/collections/texas-terrain-1m",
+          "format": "STAC",
+          "fields": {
+            "description": "One STAC Item per county with the DTM, hillshade and provenance COGs as assets; search by bbox at /api/v1/search?collections=texas-terrain-1m."
+          }
+        },
+        {
+          "name": "Texas Terrain portal (map, counties, surveys, documentation)",
+          "url": "https://lidar.tacc.utexas.edu/",
+          "format": "HTML",
+          "fields": {
+            "description": "Interactive map, per-county download pages, the survey registry and the methods documentation."
+          }
+        },
+        {
+          "name": "Corral delivery tree (per-county COGs)",
+          "url": "https://web.corral.tacc.utexas.edu/texas_terrain/",
+          "format": "COG",
+          "fields": {
+            "description": "<county>/<county>_dtm_1m.tif, _hillshade_1m.tif, _provenance_1m.tif, _provenance.json; statewide/dtm.vrt and hillshade.vrt."
+          }
+        },
+        {
+          "name": "Statewide DTM mosaic (GDAL VRT)",
+          "url": "https://web.corral.tacc.utexas.edu/texas_terrain/statewide/dtm.vrt",
+          "format": "VRT",
+          "fields": {
+            "description": "Virtual mosaic over the county DTM COGs; open with GDAL via /vsicurl/."
+          }
+        }
       ]
     }
   ]
