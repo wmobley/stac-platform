@@ -29,11 +29,12 @@ from .loader import PgstacWriter  # noqa: E402
 from .reconcile import reconcile_collection  # noqa: E402
 
 # Collections whose Items are authored directly via the Transactions API (e.g.
-# `stacmap.register_context` writing the `subside-context` overlays) — NOT rebuilt
+# `stacmap.register_context` writing the `subside-context` overlays, or
+# `stacmap.register_rasters` writing the Texas Terrain county DTMs) — NOT rebuilt
 # from per-run CKAN datasets. Reconciling one would find no CKAN run-datasets and
 # prune every directly-authored Item, so the bridge refuses by default. These
 # persist in PgSTAC and are maintained only by their register_* command.
-PROTECTED_COLLECTIONS = frozenset({"subside-context"})
+PROTECTED_COLLECTIONS = frozenset({"subside-context", "texas-terrain-1m"})
 
 
 def main(argv=None) -> int:

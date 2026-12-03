@@ -10,15 +10,17 @@ DISP-S1 subsidence rasters) but is deliberately decoupled so any TACC project ca
 register its own CKAN dataset as a STAC Collection.
 
 > **Where project specs live:** this repo holds the *engine* (publish, reconcile,
-> the `register_context`/`register_external` CLIs) but **not** any project's data
-> specs. A consuming project owns its context-layer / external-dataset JSON and
-> passes it via `--specs`. For SUBSIDE those live in
+> the `register_context`/`register_external`/`register_rasters` CLIs) but **not** a
+> consuming project's data specs. A consuming project owns its context-layer /
+> external-dataset JSON and passes it via `--specs`. For SUBSIDE those live in
 > [`subside/stac/`](https://github.com/wmobley/modflow-suite/tree/main/subside/stac)
 > (see that folder's README for the registration commands and the persistence
-> model). The reconcile **bridge only touches per-run product collections** (e.g.
-> `subsidence-rates`) — it refuses to reconcile directly-authored collections like
-> `subside-context` (see `bridge/cli.py` `PROTECTED_COLLECTIONS`), so
-> API-registered context layers persist in PgSTAC.
+> model). Specs for *shared reference data that no single application produces*
+> (Texas Terrain) live here under [`datasets/`](datasets/). The reconcile **bridge
+> only touches per-run product collections** (e.g. `subsidence-rates`) — it refuses
+> to reconcile directly-authored collections like `subside-context` and
+> `texas-terrain-1m` (see `bridge/cli.py` `PROTECTED_COLLECTIONS`), so API-registered
+> Items persist in PgSTAC.
 
 ## How it fits together
 
@@ -47,6 +49,21 @@ PgSTAC ◄──► stac-fastapi-pgstac  (/, /collections, /search, transactions
 | `bridge/` | Reconcile / backfill CKAN → PgSTAC (CLI; runs on a schedule). |
 | `pgstac/` | `pypgstac migrate` runner + bootstrap notes. |
 | `deploy/` | Dockerfiles, `register_pods.py`, env sample. |
+| `datasets/` | Specs + adapters for shared reference collections registered from files that stay where they are (no CKAN upload): `texas-terrain/` holds the Texas Terrain county DTMs (`texas-terrain-1m`). See that folder's README. |
+
+### Externally hosted rasters (`register_rasters`)
+
+Some data is already public on a web server with range requests (TACC Corral) and
+only needs cataloguing. `python -m stacmap.register_rasters --specs <file>` turns a
+specs file (one Collection, explicit Items with absolute asset hrefs) into STAC
+Items: it reads each primary raster's header over HTTP (a few KB per COG; needs
+`rasterio`) to fill the Projection and Raster extension fields, upserts the Items,
+writes the Collection back with the extent and `proj:code` summary observed on
+them, and prunes Items that left the specs (never more than 10 % without `--force`,
+never under `--only`). `--dry-run` previews, `--skip-unchanged` plus
+`--header-cache` make re-runs over hundreds of files cheap. Terrain collections
+carry the keyword `dso:terrain-dem` so clients (WebODM's terrain layer) can find
+them without configuration.
 
 Publishing runs as a **lightweight Tapis Workflows FunctionTask** (`python:3.11`,
 `pip install git+…stac-platform`, no image) — see `stac-publish` in

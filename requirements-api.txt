@@ -15,5 +15,9 @@ ckanapi>=4.7
 # HTTP client for the publish task's STAC Transactions calls
 httpx>=0.27
 
+# Header-only reads of remote COGs for `stacmap.register_rasters` (externally
+# hosted rasters such as Texas Terrain). Not needed by the publish task.
+rasterio>=1.3
+
 # config loading
 python-dotenv>=1.0

@@ -55,6 +55,18 @@ auto-rescale.
 Both paths build identical Item/Collection dicts through `stacmap/stac.py`, so the
 two write paths can never disagree on shape.
 
+3. **Directly-authored collections (no CKAN run-datasets).** Two registrars write
+   straight to the Transactions API from a specs file and are the *only* writers of
+   their collections: `register_context` (map overlays, `subside-context`) and
+   `register_rasters` (externally hosted COGs such as Texas Terrain,
+   `texas-terrain-1m`). The bridge refuses to reconcile these
+   (`bridge/cli.py: PROTECTED_COLLECTIONS`) because it would find no CKAN
+   run-datasets and prune everything. `register_rasters` adds metadata the file
+   itself can vouch for (CRS, shape, transform, dtype, nodata) by reading the COG
+   header over HTTP, so the catalog never drifts from the file. Each such collection
+   also gets one human-facing CKAN dataset with link resources (`register_external`),
+   keeping the one-dataset-per-collection convention.
+
 ## Shared core (`stacmap/`)
 
 | Module | Responsibility |
@@ -63,7 +75,10 @@ two write paths can never disagree on shape.
 | `assets.py` | Map a (name, href, format) to a STAC Asset dict with the right role + media type. |
 | `stac.py` | Pure builders: `bbox_to_geometry`, `build_item`, `build_collection`. No I/O. |
 | `ckan.py` | CKAN Action API client: `ensure_run_dataset` (per-run package + extras), `upload_resource`, `link_resource`, `iter_collection_items` (per-run datasets in a collection, each → one Item). |
-| `stac_client.py` | STAC Transactions HTTP client: `ensure_collection`, `upsert_item`. |
+| `stac_client.py` | STAC Transactions HTTP client: `ensure_collection`, `update_collection`, `upsert_item`, `list_items` (paged), `delete_item`. |
+| `rasters.py` | Pure builders for externally hosted raster products: `build_raster_item` (Projection + Raster extension fields from a header dict, specs-supplied properties/assets/defaults), `build_raster_collection` (extent and `proj:code` summary from the Items, `item_assets`). No I/O. |
+| `raster_headers.py` | `read_raster_header` (rasterio over `/vsicurl/`, header-only) and `HeaderCache` (href + `updated` keyed JSON cache). The only module that needs rasterio. |
+| `register_rasters.py` | CLI/orchestration over the two above: dry run, `--only`, `--skip-unchanged`, prune guards. |
 
 To onboard a new project: add (or reuse) a manifest parser that yields a `Granule`,
 pick a Collection id, and call the publish task. Everything else is project-agnostic.

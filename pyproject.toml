@@ -15,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 stac-publish = "stacmap.publish:main"
+stac-register-rasters = "stacmap.register_rasters:main"
 
 [tool.setuptools]
 # The reusable library. A Workflows FunctionTask only needs `stacmap`;

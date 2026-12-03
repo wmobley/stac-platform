@@ -97,6 +97,56 @@ class StacClient:
             return
         resp.raise_for_status()
 
+    def update_collection(self, collection: dict[str, Any]) -> None:
+        """PUT a complete Collection document over an existing one (extent, summaries,
+        links...). ``ensure_collection`` never touches an existing Collection, so a
+        registrar that recomputes the extent from its Items calls this afterwards.
+        Newer stac-fastapi-pgstac takes ``PUT /collections/{id}``; older releases only
+        ``PUT /collections``, so fall back on 404/405."""
+        cid = collection["id"]
+        resp = self._send("PUT", f"/collections/{cid}", json=collection)
+        if resp.status_code in (404, 405):
+            resp = self._send("PUT", "/collections", json=collection)
+        resp.raise_for_status()
+
+    def _local_href(self, href: str) -> str:
+        """Re-root an absolute link onto our base URL. Behind a proxy the API may
+        advertise an internal host; following it verbatim would send the bearer
+        token elsewhere and probably fail to connect."""
+        target = httpx.URL(href)
+        base = httpx.URL(self.url)
+        if target.host and target.host != base.host:
+            path = target.path
+            if base.path and path.startswith(base.path):
+                path = path[len(base.path):]
+            return str(base.copy_with(path=base.path.rstrip("/") + path, query=target.query or None))
+        return href
+
+    def list_items(self, collection_id: str, *, limit: int = 500, max_pages: int = 100) -> list[dict[str, Any]]:
+        """Return every Item (full documents) in a collection, following ``next``
+        links; empty if the collection is absent. Raises if the collection has more
+        than ``max_pages`` pages, rather than silently returning a prefix (callers
+        prune against this list)."""
+        resp = self._send("GET", f"/collections/{collection_id}/items", params={"limit": limit})
+        if resp.status_code == 404:
+            return []
+        resp.raise_for_status()
+        page = resp.json()
+        features = list(page.get("features", []))
+        for _ in range(max_pages):
+            nxt = next((l for l in page.get("links", []) if l.get("rel") == "next" and l.get("href")), None)
+            if not nxt:
+                return features
+            href = self._local_href(nxt["href"])
+            if (nxt.get("method") or "GET").upper() == "POST":
+                resp = self._send("POST", href, json=nxt.get("body") or {})
+            else:
+                resp = self._send("GET", href)
+            resp.raise_for_status()
+            page = resp.json()
+            features.extend(page.get("features", []))
+        raise RuntimeError(f"collection {collection_id}: more than {max_pages} pages of items; raise max_pages")
+
     def get_item(self, collection_id: str, item_id: str) -> dict[str, Any] | None:
         """Fetch a single item, or None if it (or the collection) doesn't exist."""
         resp = self._send("GET", f"/collections/{collection_id}/items/{item_id}")

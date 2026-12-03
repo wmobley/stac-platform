@@ -1,0 +1,66 @@
+{
+  "collection": {
+    "id": "texas-terrain-1m",
+    "title": "Texas Terrain: 1 m elevation model of Texas from public LiDAR (TACC)",
+    "description": "Per-county 1 m digital terrain model of Texas, composed by TACC for Planet Texas 2050 from the public airborne LiDAR surveys of the USGS 3D Elevation Program and TxGIO's StratMap program. Each county Item carries the DTM, a hillshade and a per-pixel provenance raster (which survey supplied each pixel) as cloud-optimized GeoTIFFs served from TACC Corral over plain HTTPS with range requests and open CORS. The surface is 'buildings-in': roofs are part of the model. Heights are NAVD88 metres; the grid is NAD83(2011) / UTM zone 14N at 1 m. The source portal, documentation and delivery status live at https://lidar.tacc.utexas.edu/. Items are maintained by stacmap.register_rasters from datasets/texas-terrain/ in stac-platform; the CKAN reconcile never touches this collection.",
+    "license": "CC0-1.0",
+    "keywords": ["dso:terrain-dem", "terrain", "dtm", "elevation", "lidar", "texas", "planet-texas-2050"],
+    "providers": [
+      {"name": "Texas Advanced Computing Center (TACC), The University of Texas at Austin",
+       "roles": ["producer", "processor", "host"], "url": "https://lidar.tacc.utexas.edu/"},
+      {"name": "Texas Geographic Information Office (TxGIO), StratMap program",
+       "roles": ["licensor"], "url": "https://geographic.texas.gov/"},
+      {"name": "U.S. Geological Survey, 3D Elevation Program",
+       "roles": ["licensor"], "url": "https://www.usgs.gov/3d-elevation-program"}
+    ],
+    "item_assets": {
+      "dtm": {"title": "1 m digital terrain model (buildings-in)", "roles": ["data"],
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized"},
+      "hillshade": {"title": "1 m hillshade", "roles": ["visual", "overlay"],
+                    "type": "image/tiff; application=geotiff; profile=cloud-optimized"},
+      "provenance": {"title": "Per-pixel survey provenance (uint8 index)", "roles": ["metadata"],
+                     "type": "image/tiff; application=geotiff; profile=cloud-optimized"},
+      "provenance_key": {"title": "Provenance index key (survey stack)", "roles": ["metadata"],
+                         "type": "application/json"}
+    },
+    "summaries": {
+      "gsd": [1.0],
+      "terrain:vertical_datum": ["NAVD88"],
+      "terrain:surface": ["buildings-in"]
+    },
+    "assets": {
+      "statewide_dtm_vrt": {"href": "https://web.corral.tacc.utexas.edu/texas_terrain/statewide/dtm.vrt",
+                            "title": "Statewide DTM mosaic (GDAL VRT over the county COGs)",
+                            "type": "application/xml", "roles": ["data"]},
+      "statewide_hillshade_vrt": {"href": "https://web.corral.tacc.utexas.edu/texas_terrain/statewide/hillshade.vrt",
+                                  "title": "Statewide hillshade mosaic (GDAL VRT)",
+                                  "type": "application/xml", "roles": ["visual"]},
+      "elevation_lo_pmtiles": {"href": "https://web.corral.tacc.utexas.edu/texas_terrain/statewide/elevation_lo.pmtiles",
+                               "title": "Statewide low-resolution elevation tiles (PMTiles)",
+                               "type": "application/vnd.pmtiles", "roles": ["visual", "overlay"]}
+    },
+    "links": [
+      {"rel": "describedby", "href": "https://lidar.tacc.utexas.edu/lidar/documentation/",
+       "type": "text/html", "title": "Texas Terrain documentation"},
+      {"rel": "license", "href": "https://creativecommons.org/publicdomain/zero/1.0/",
+       "type": "text/html", "title": "CC0 1.0"}
+    ]
+  },
+  "defaults": {
+    "properties": {
+      "terrain:vertical_datum": "NAVD88",
+      "terrain:vertical_unit": "metre",
+      "gsd": 1.0
+    },
+    "assets": {
+      "dtm": {"title": "1 m digital terrain model (buildings-in)", "roles": ["data"],
+              "raster:bands": [{"unit": "metre"}]},
+      "hillshade": {"title": "1 m hillshade", "roles": ["visual", "overlay"],
+                    "raster:bands": [{"data_type": "uint8", "spatial_resolution": 1}]},
+      "provenance": {"title": "Per-pixel survey provenance (uint8 index)", "roles": ["metadata"],
+                     "raster:bands": [{"data_type": "uint8", "nodata": 0, "spatial_resolution": 1}]},
+      "provenance_key": {"title": "Provenance index key (survey stack)", "roles": ["metadata"],
+                         "type": "application/json"}
+    }
+  }
+}
