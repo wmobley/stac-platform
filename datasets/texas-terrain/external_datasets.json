@@ -1,0 +1,43 @@
+{
+  "datasets": [
+    {
+      "name": "texas-terrain-1m",
+      "type": "dataset",
+      "owner_org": "planet-texas-2050",
+      "private": false,
+      "dataset_fields": {
+        "title": "Texas Terrain: 1 m elevation model of Texas from public LiDAR (TACC)",
+        "notes": "Per-county 1 m digital terrain model of Texas composed by TACC for Planet Texas 2050 from the public airborne LiDAR surveys of the USGS 3D Elevation Program and TxGIO's StratMap program. For each of the 254 counties: the DTM, a hillshade and a per-pixel survey provenance raster as cloud-optimized GeoTIFFs on TACC Corral (plain HTTPS, range requests, open CORS; one to 37 GB per county). The surface is buildings-in (roofs are part of the model); heights are NAVD88 metres on NAD83(2011) / UTM zone 14N at 1 m.\n\nMachine access: every county is a STAC Item in the `texas-terrain-1m` collection of the DSO STAC API (search by bounding box, read the `dtm` asset directly with GDAL, rasterio or any COG reader). Human access, documentation, survey registry and delivery status: https://lidar.tacc.utexas.edu/. Statewide VRT mosaics and low-resolution PMTiles live beside the county folders.\n\nLicence CC0 1.0. Citation: Texas Advanced Computing Center (2026). Texas Terrain: a 1 m elevation model of Texas from public LiDAR, buildings in. The University of Texas at Austin, for Planet Texas 2050. https://lidar.tacc.utexas.edu/",
+        "tag_string": "lidar,DTM,elevation,terrain,Texas,3DEP,StratMap,TxGIO,Planet Texas 2050,STAC",
+        "url": "https://lidar.tacc.utexas.edu/",
+        "author": "Texas Advanced Computing Center, The University of Texas at Austin",
+        "license_id": "cc-zero"
+      },
+      "extras": {
+        "spatial": {"type": "Polygon", "coordinates": [[[-106.65, 25.84], [-93.51, 25.84], [-93.51, 36.5], [-106.65, 36.5], [-106.65, 25.84]]]},
+        "stac_collection": "texas-terrain-1m",
+        "collection_method": "Derived product (LiDAR point clouds rasterized and composed per county)",
+        "quality_control_level": "Reviewed (per-county hole check recorded on the portal)",
+        "categories": "Elevation"
+      },
+      "resources": [
+        {"name": "STAC collection texas-terrain-1m",
+         "url": "https://stacapi.pods.portals.tapis.io/api/v1/collections/texas-terrain-1m",
+         "format": "STAC",
+         "fields": {"description": "One STAC Item per county with the DTM, hillshade and provenance COGs as assets; search by bbox at /api/v1/search?collections=texas-terrain-1m."}},
+        {"name": "Texas Terrain portal (map, counties, surveys, documentation)",
+         "url": "https://lidar.tacc.utexas.edu/",
+         "format": "HTML",
+         "fields": {"description": "Interactive map, per-county download pages, the survey registry and the methods documentation."}},
+        {"name": "Corral delivery tree (per-county COGs)",
+         "url": "https://web.corral.tacc.utexas.edu/texas_terrain/",
+         "format": "COG",
+         "fields": {"description": "<county>/<county>_dtm_1m.tif, _hillshade_1m.tif, _provenance_1m.tif, _provenance.json; statewide/dtm.vrt and hillshade.vrt."}},
+        {"name": "Statewide DTM mosaic (GDAL VRT)",
+         "url": "https://web.corral.tacc.utexas.edu/texas_terrain/statewide/dtm.vrt",
+         "format": "VRT",
+         "fields": {"description": "Virtual mosaic over the county DTM COGs; open with GDAL via /vsicurl/."}}
+      ]
+    }
+  ]
+}
